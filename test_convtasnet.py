@@ -1,23 +1,45 @@
 import torch
+import torchaudio.functional as F
 import soundfile as sf
 import torchaudio
+import numpy as np  
 
 bundle = torchaudio.pipelines.CONVTASNET_BASE_LIBRI2MIX
 model = bundle.get_model()
 model.eval()
 
-data, sr = sf.read("mix.wav")
+data, sr = sf.read("mixed_speech_2_sources.wav")
+
+if len(data.shape) > 1:
+    data = data.mean(axis=1)
 
 # garantir formato
 waveform = torch.tensor(data).float().unsqueeze(0).unsqueeze(0)
 
-# 🔥 só verifica
-assert sr == 8000, "Áudio não está em 8 kHz"
+# RESAMPLE CORRETO
+waveform = F.resample(waveform, sr, 8000)
 
+waveform = waveform / (waveform.abs().max() + 1e-9)
+
+# inferência
 with torch.no_grad():
     separated = model(waveform)
 
-sf.write("source1.wav", separated[0,0].numpy(), sr)
-sf.write("source2.wav", separated[0,1].numpy(), sr)
+# salvar
+for i in range(2):
+    audio = separated[0, i].numpy()
 
-print("Separação pronta ✔")
+    # normalização (melhora MUITO)
+    audio = audio / (np.max(np.abs(audio)) + 1e-9)
+
+    sf.write(f"source{i+1}.wav", audio, 8000)
+
+corr = np.corrcoef(
+    separated[0,0].numpy(),
+    separated[0,1].numpy()
+)[0,1]
+
+leakage = np.sum(
+    (separated[0,0].numpy() * separated[0,1].numpy())**2
+)
+print("Correlação entre fontes:", corr)

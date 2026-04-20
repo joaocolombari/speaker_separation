@@ -5,8 +5,8 @@ import torchaudio.functional as F
 TARGET_SR = 8000
 
 # carregar dois áudios
-s1, sr1 = sf.read(r"LibriSpeech\dev-clean\84\121123\84-121123-0002.flac")
-s2, sr2 = sf.read(r"LibriSpeech\dev-clean\84\121550\84-121550-0000.flac")
+s1, sr1 = sf.read(r"LibriSpeech/dev-clean/84/121123/84-121123-0002.flac")
+s2, sr2 = sf.read(r"LibriSpeech/dev-clean/84/121550/84-121550-0000.flac")
 
 # converter para mono
 if len(s1.shape) > 1:
