@@ -8,7 +8,7 @@ bundle = torchaudio.pipelines.CONVTASNET_BASE_LIBRI2MIX
 model = bundle.get_model()
 model.eval()
 
-data, sr = sf.read("mixed_speech_2_sources.wav")
+data, sr = sf.read("mix.wav")
 
 if len(data.shape) > 1:
     data = data.mean(axis=1)
